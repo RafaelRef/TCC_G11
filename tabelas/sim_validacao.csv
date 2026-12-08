@@ -1,0 +1,8 @@
+kd,lambda_alta_central_h,n_despachos,S_media_min,p_simulado,p_formula_S_medio,p_formula_media,dg_min,dn_min,frac_alta_central_ocupada,equacao_reserva_vale_w5,simulacao_reserva_vale_w5,ganho_reserva_pct_w5,equacao_reserva_vale_w10,simulacao_reserva_vale_w10,ganho_reserva_pct_w10,equacao_reserva_vale_w20,simulacao_reserva_vale_w20,ganho_reserva_pct_w20
+1.0,0.0273,734.7,73.3179,0.0301,0.0328,0.0327,7.4452,7.1073,0.1269,False,False,-24.492,False,False,-13.5042,False,False,-5.5193
+1.5,0.0417,1055.4,73.3941,0.0534,0.0497,0.0495,7.7789,7.4001,0.2014,False,False,-19.0398,False,False,-8.587,True,False,-1.0512
+2.0,0.0547,1327.3,73.5739,0.0635,0.0649,0.0645,8.0158,7.6814,0.2366,False,False,-17.2231,False,False,-7.7529,True,False,-0.8631
+3.0,0.082,1814.2,73.5918,0.091,0.0956,0.0948,9.1316,8.5171,0.3187,False,False,-12.5195,False,False,-4.8034,True,True,0.8249
+5.0,0.1373,2640.3,74.0802,0.1559,0.1559,0.1538,12.0131,10.2974,0.4806,False,False,-6.5644,True,False,-1.6958,True,True,1.923
+7.5,0.2061,3512.2,74.4555,0.2191,0.2257,0.2214,17.2558,13.9364,0.6372,True,False,-3.5454,True,False,-1.4763,True,True,0.1814
+10.0,0.2761,4345.6,75.127,0.2872,0.2923,0.2852,22.8153,18.5216,0.8024,True,False,-1.9507,True,False,-1.4598,True,False,-0.9911
