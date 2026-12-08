@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulação de Reserva</title>
+<style>
+:root{
+  --bg:#f7f6f2; --panel:#ffffff; --ink:#0b0b0b; --ink2:#52514e; --line:#e2e0d9;
+  --alta:#d9342b; --media:#eda100; --baixa:#2a78d6; --central:#eb6834; --base:#2a78d6;
+  --livre:#1baf7a; --heat:42,120,214;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151514; --panel:#1f1f1d; --ink:#f1f0ec; --ink2:#b3b1aa; --line:#34332f;
+    --alta:#ff5a4e; --media:#ffbf2e; --baixa:#5aa2ff; --central:#ff8a57; --base:#5aa2ff;
+    --livre:#3fd39c; --heat:90,162,255;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151514; --panel:#1f1f1d; --ink:#f1f0ec; --ink2:#b3b1aa; --line:#34332f;
+  --alta:#ff5a4e; --media:#ffbf2e; --baixa:#5aa2ff; --central:#ff8a57; --base:#5aa2ff;
+  --livre:#3fd39c; --heat:90,162,255;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:20px;margin:0 0 4px}
+p.sub{margin:0 0 16px;color:var(--ink2);max-width:780px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+canvas{width:100%;height:auto;display:block;border-radius:6px}
+label{display:block;margin:10px 0 2px;color:var(--ink2);font-size:13px}
+label b{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.primary{background:var(--central);border-color:var(--central);color:#fff}
+.pol{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.pol label{margin:0;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+th,td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink2);font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--ink2);font-size:12.5px;margin-top:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.sq{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.clock{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:13px;margin-bottom:6px}
+h2{font-size:14px;margin:16px 0 6px}
+.note{color:var(--ink2);font-size:12.5px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Simulação: reservar ou não a ambulância da área densa?</h1>
+<p class="sub">Plano de 7 × 7 km com três bases. Os chamados aparecem mais no centro, perto da base central (laranja).
+Cada ponto colorido é um chamado e cada círculo branco é uma ambulância. Mude os controles e veja como as filas e os tempos mudam.
+Parâmetros iniciais calibrados com os dados da Hatzalá (cerca de 4 chamados por dia, 22% graves, ocupação média de 73 min).</p>
+
+<div class="grid">
+  <div class="card">
+    <div class="clock" id="clock">dia 0, 00:00</div>
+    <canvas id="cv" width="760" height="760" aria-label="Animação das ambulâncias no plano"></canvas>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--alta)"></span>prioridade alta</span>
+      <span><span class="dot" style="background:var(--media)"></span>média</span>
+      <span><span class="dot" style="background:var(--baixa)"></span>baixa</span>
+      <span><span class="sq" style="background:var(--central)"></span>base central (reservável)</span>
+      <span><span class="sq" style="background:var(--base)"></span>outras bases</span>
+      <span>contorno pulsando = chamado esperando na fila</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <label>Volume de chamados (fator k<sub>d</sub>): <b id="v_kd"></b></label>
+      <input id="kd" type="range" min="1" max="10" step="0.5" value="1">
+      <label>Chamados de prioridade alta: <b id="v_pa"></b></label>
+      <input id="pa" type="range" min="5" max="60" step="1" value="22">
+      <label>Ocupação média por atendimento: <b id="v_oc"></b></label>
+      <input id="oc" type="range" min="30" max="150" step="1" value="73">
+      <label>Velocidade da animação: <b id="v_sp"></b></label>
+      <input id="sp" type="range" min="0" max="6" step="1" value="3">
+      <label>Política de despacho</label>
+      <div class="pol">
+        <label><input type="radio" name="pol" value="mais_proxima" checked> Sempre a mais próxima</label>
+        <label><input type="radio" name="pol" value="reserva"> Reserva (a central só vai a chamados não graves se não houver outra livre)</label>
+        <label><input type="radio" name="pol" value="reserva_estrita"> Reserva estrita (a central só atende graves)</label>
+      </div>
+      <div class="row">
+        <button id="play" class="primary">Pausar</button>
+        <button id="reset">Recomeçar</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2 style="margin-top:0">Desde o início desta animação</h2>
+      <table id="stats"></table>
+      <p class="note">Nível de serviço: alta em até 10 min, média em até 15, baixa em até 20.
+      p = parcela das saídas da viatura central para chamados não graves em que chegou um chamado grave na zona central antes de ela voltar.</p>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2 style="margin-top:0">Comparar as três políticas (1 ano simulado)</h2>
+      <button id="cmp">Rodar comparação</button>
+      <table id="cmpt" style="margin-top:8px"></table>
+      <p class="note">Mesmos chamados para as três políticas. Custo = tempo médio de resposta, com peso 10 para cada minuto dos chamados graves.</p>
+    </div>
+  </div>
+</div>
+</main>
+
+<script>
+"use strict";
+const L = 7, BASES = [[3.5,4.2],[1.6,1.8],[5.4,1.8]], CENTRO=[3.5,4.2], SIG=1.2, FU=0.15;
+const VEL = 15, PREP = 1, DIA_CH = 401/101, NS=[10,15,20], W=10;
+const SPEEDS=[0,5,15,40,100,250,600]; // minutos simulados por segundo
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function rngFrom(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function normal(r){let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function ponto(r){for(;;){let p=r()<FU?[r()*L,r()*L]:[CENTRO[0]+SIG*normal(r),CENTRO[1]+SIG*normal(r)];if(p[0]>=0&&p[0]<=L&&p[1]>=0&&p[1]<=L)return p}}
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const zona=p=>{let k=0,d=1e9;BASES.forEach((b,i)=>{const x=dist(b,p);if(x<d){d=x;k=i}});return k};
+const viagem=(a,b)=>PREP+dist(a,b)/VEL*60;
+
+function params(){return{kd:+$("kd").value,pa:+$("pa").value/100,oc:+$("oc").value,
+  pol:document.querySelector('input[name=pol]:checked').value}}
+
+// ---------- modelo (mesma lógica de simulacao/modelo.py) ----------
+class Modelo{
+  constructor(p,seed){this.p=p;this.r=rngFrom(seed);this.t=0;this.amb=BASES.map((b,i)=>({i,base:b,livre:true}));
+    this.fila=[];this.ev=[];this.chamados=[];this.stats=this.vazio();this.agendaChegada();this.altasCentral=[];this.saidasNG=[]}
+  vazio(){return{n:[0,0,0],soma:[0,0,0],ns:[0,0,0]}}
+  taxaMin(){return DIA_CH*this.p.kd/1440}
+  prop(){const pa=this.p.pa,r=1-pa;return[pa,r*0.37/0.78,r*0.41/0.78]}
+  agendaChegada(){this.prox=this.t-Math.log(1-this.r())/this.taxaMin()}
+  novoChamado(t){const r=this.r,pos=ponto(r),u=r(),pr=this.prop(),pri=u<pr[0]?0:(u<pr[0]+pr[1]?1:2);
+    const vl=2*(PREP+1.2/VEL*60),mx=Math.max(this.p.oc-vl,5),cv=0.5,s2=Math.log(1+cv*cv);
+    const serv=Math.exp(Math.log(mx)-s2/2+Math.sqrt(s2)*normal(r));
+    const c={id:this.chamados.length,t,pos,pri,z:zona(pos),serv,estado:"fila"};this.chamados.push(c);return c}
+  pode(a,pri,outras){if(a!==0||pri===0||this.p.pol==="mais_proxima")return true;if(this.p.pol==="reserva")return!outras;return false}
+  despachar(c){const livres=this.amb.filter(a=>a.livre);if(!livres.length)return false;
+    const outras=this.amb.some(a=>a.i>0&&a.livre);const cand=livres.filter(a=>this.pode(a.i,c.pri,outras));if(!cand.length)return false;
+    let best=null,bt=1e9;for(const a of cand){const tv=viagem(a.base,c.pos);if(tv<bt){bt=tv;best=a}}
+    const ida=bt,volta=ida-PREP,fimCena=this.t+ida+c.serv,fim=fimCena+volta;
+    Object.assign(best,{livre:false,c,t0:this.t,tPrep:this.t+PREP,tCena:this.t+ida,tFimCena:fimCena,tFim:fim});
+    c.estado="atendido";c.amb=best.i;c.resp=this.t-c.t+ida;
+    const s=this.stats;s.n[c.pri]++;s.soma[c.pri]+=c.resp;if(c.resp<=NS[c.pri])s.ns[c.pri]++;
+    if(best.i===0&&c.pri!==0)this.saidasNG.push([this.t,fim]);
+    this.ev.push(fim);this.ev.sort((a,b)=>a-b);return true}
+  servirFila(){this.fila.sort((a,b)=>a.pri-b.pri||a.t-b.t);const resto=[];for(const c of this.fila){if(!this.despachar(c))resto.push(c)}this.fila=resto}
+  avancar(ate){
+    for(;;){const tl=this.ev.length?this.ev[0]:Infinity;const tn=Math.min(tl,this.prox);if(tn>ate)break;this.t=tn;
+      if(tl<=this.prox){this.ev.shift();for(const a of this.amb)if(!a.livre&&a.tFim<=this.t+1e-9){a.livre=true;a.c=null}this.servirFila()}
+      else{const c=this.novoChamado(this.t);if(c.pri===0&&c.z===0)this.altasCentral.push(this.t);if(!this.despachar(c))this.fila.push(c);this.agendaChegada()}}
+    this.t=ate}
+  pSim(){const ac=this.altasCentral;let k=0,n=0;for(const[a,b]of this.saidasNG){if(b>this.t)continue;n++;if(ac.some(x=>x>a&&x<=b))k++}return n?[k/n,n]:[NaN,0]}
+}
+
+// ---------- animação ----------
+const cv=$("cv"),g=cv.getContext("2d");let M,rodando=true,ultimo=null,heat=null,zonasCv=null;
+function fazZonas(){zonasCv=document.createElement("canvas");zonasCv.width=cv.width;zonasCv.height=cv.height;const z=zonasCv.getContext("2d");
+  // fronteiras de Voronoi: raios que saem do circuncentro das três bases passando pelo ponto médio de cada par
+  const[A,B,C]=BASES,d=2*(A[0]*(B[1]-C[1])+B[0]*(C[1]-A[1])+C[0]*(A[1]-B[1])),n2=p=>p[0]*p[0]+p[1]*p[1];
+  const v=[(n2(A)*(B[1]-C[1])+n2(B)*(C[1]-A[1])+n2(C)*(A[1]-B[1]))/d,(n2(A)*(C[0]-B[0])+n2(B)*(A[0]-C[0])+n2(C)*(B[0]-A[0]))/d];
+  z.strokeStyle=css("--ink2");z.lineWidth=1.5;z.setLineDash([7,6]);
+  for(const[i,j]of[[0,1],[0,2],[1,2]]){const m=[(BASES[i][0]+BASES[j][0])/2,(BASES[i][1]+BASES[j][1])/2],u=[m[0]-v[0],m[1]-v[1]],k=Math.hypot(...u);
+    z.beginPath();z.moveTo(...px(v));z.lineTo(...px([v[0]+u[0]/k*20,v[1]+u[1]/k*20]));z.stroke()}}
+function px(p){return[p[0]/L*cv.width,cv.height-p[1]/L*cv.height]}
+function fazHeat(){const off=document.createElement("canvas");off.width=off.height=70;const o=off.getContext("2d");const r=rngFrom(7);const n=new Float32Array(70*70);
+  for(let i=0;i<40000;i++){const p=ponto(r);const x=Math.min(69,p[0]/L*70|0),y=Math.min(69,(L-p[1])/L*70|0);n[y*70+x]++}
+  let mx=0;n.forEach(v=>mx=Math.max(mx,v));const img=o.createImageData(70,70);const[hr,hg,hb]=css("--heat").split(",").map(Number);
+  n.forEach((v,i)=>{img.data[i*4]=hr;img.data[i*4+1]=hg;img.data[i*4+2]=hb;img.data[i*4+3]=Math.round(170*Math.sqrt(v/mx))});o.putImageData(img,0,0);heat=off}
+function posAmb(a,t){if(a.livre)return a.base;const c=a.c.pos;
+  if(t<a.tPrep)return a.base;if(t<a.tCena){const f=(t-a.tPrep)/(a.tCena-a.tPrep);return[a.base[0]+(c[0]-a.base[0])*f,a.base[1]+(c[1]-a.base[1])*f]}
+  if(t<a.tFimCena)return c;const f=Math.min(1,(t-a.tFimCena)/(a.tFim-a.tFimCena));return[c[0]+(a.base[0]-c[0])*f,c[1]+(a.base[1]-c[1])*f]}
+function desenha(){const W_=cv.width;g.clearRect(0,0,W_,W_);g.fillStyle=css("--panel");g.fillRect(0,0,W_,W_);
+  g.imageSmoothingEnabled=true;g.drawImage(heat,0,0,W_,W_);
+  g.drawImage(zonasCv,0,0);
+  BASES.forEach((b,i)=>{const[x,y]=px(b);g.fillStyle=i===0?css("--central"):css("--base");g.fillRect(x-11,y-11,22,22)});
+  const cores=[css("--alta"),css("--media"),css("--baixa")],t=M.t,pul=0.5+0.5*Math.sin(performance.now()/180);
+  for(const a of M.amb){if(!a.livre&&a.c&&t<a.tCena){const[x,y]=px(a.c.pos);g.fillStyle=cores[a.c.pri];g.beginPath();g.arc(x,y,6,0,7);g.fill()}}
+  for(const c of M.fila){const[x,y]=px(c.pos);g.fillStyle=cores[c.pri];g.beginPath();g.arc(x,y,6,0,7);g.fill();
+    g.strokeStyle=cores[c.pri];g.lineWidth=2;g.globalAlpha=pul;g.beginPath();g.arc(x,y,11+4*pul,0,7);g.stroke();g.globalAlpha=1}
+  for(const a of M.amb){const p=posAmb(a,t),[x,y]=px(p);
+    if(!a.livre&&a.c&&t>=a.tCena&&t<a.tFimCena){g.fillStyle=cores[a.c.pri];g.beginPath();g.arc(x,y,13,0,7);g.globalAlpha=.35;g.fill();g.globalAlpha=1}
+    g.fillStyle="#fff";g.strokeStyle=a.livre?css("--livre"):cores[a.c.pri];g.lineWidth=3;g.beginPath();g.arc(x,y,8,0,7);g.fill();g.stroke()}
+  const d=Math.floor(t/1440),h=Math.floor(t%1440/60),m=Math.floor(t%60);
+  $("clock").textContent=`dia ${d}, ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")} · ${M.chamados.length} chamados · ${M.fila.length} na fila · ${M.amb.filter(a=>a.livre).length} de 3 ambulâncias livres`}
+function tabela(){const s=M.stats,nm=["Alta","Média","Baixa"];let h="<tr><th>Prioridade</th><th>chamados</th><th>resposta média</th><th>no prazo</th></tr>";
+  for(let i=0;i<3;i++)h+=`<tr><td>${nm[i]}</td><td>${s.n[i]}</td><td>${s.n[i]?(s.soma[i]/s.n[i]).toFixed(1)+" min":"–"}</td><td>${s.n[i]?Math.round(100*s.ns[i]/s.n[i])+"%":"–"}</td></tr>`;
+  const[p,n]=M.pSim(),lam=M.altasCentral.length/Math.max(M.t,1),pf=1-Math.exp(-lam*M.p.oc);
+  h+=`<tr><td>p simulado</td><td>${n}</td><td colspan="2">${isNaN(p)?"–":(100*p).toFixed(1)+"%"} (fórmula: ${(100*pf).toFixed(1)}%)</td></tr>`;$("stats").innerHTML=h}
+function frame(ts){if(ultimo===null)ultimo=ts;const dt=Math.min(0.1,(ts-ultimo)/1000);ultimo=ts;
+  if(rodando)M.avancar(M.t+dt*SPEEDS[+$("sp").value]);desenha();if(Math.floor(ts/400)!==Math.floor((ts-dt*1000)/400))tabela();requestAnimationFrame(frame)}
+function rotulos(){$("v_kd").textContent=(+$("kd").value).toLocaleString("pt-BR")+"× ("+(DIA_CH*$("kd").value).toFixed(1).replace(".",",")+" chamados/dia)";
+  $("v_pa").textContent=$("pa").value+"%";$("v_oc").textContent=$("oc").value+" min";const sp=SPEEDS[+$("sp").value];$("v_sp").textContent=sp?sp+" min por segundo":"parada"}
+function reset(){M=new Modelo(params(),Date.now()%1e6);tabela()}
+["kd","pa","oc"].forEach(id=>$(id).addEventListener("input",()=>{rotulos();M.p=params()}));
+$("sp").addEventListener("input",rotulos);
+document.querySelectorAll("input[name=pol]").forEach(e=>e.addEventListener("change",()=>{M.p=params();M.servirFila()}));
+$("play").onclick=()=>{rodando=!rodando;$("play").textContent=rodando?"Pausar":"Continuar"};
+$("reset").onclick=reset;
+$("cmp").onclick=()=>{$("cmp").disabled=true;$("cmp").textContent="Rodando…";setTimeout(()=>{
+  const nm={mais_proxima:"Mais próxima",reserva:"Reserva",reserva_estrita:"Reserva estrita"};
+  let h="<tr><th>Política</th><th>alta</th><th>média</th><th>baixa</th><th>alta no prazo</th><th>custo</th></tr>";
+  for(const pol of Object.keys(nm)){const m=new Modelo({...params(),pol},12345);m.avancar(365*1440);const s=m.stats;
+    const r=s.soma.map((x,i)=>s.n[i]?x/s.n[i]:NaN);const custo=(W*s.soma[0]+s.soma[1]+s.soma[2])/(s.n[0]+s.n[1]+s.n[2]);
+    const inst=m.fila.length>20;h+=`<tr><td>${nm[pol]}</td>${r.map(x=>`<td>${x.toFixed(1)}</td>`).join("")}<td>${Math.round(100*s.ns[0]/s.n[0])}%</td><td>${inst?"fila explode":custo.toFixed(1)}</td></tr>`}
+  $("cmpt").innerHTML=h+'<tr><td colspan="6" style="text-align:left;color:var(--ink2)">tempos médios de resposta em minutos</td></tr>';$("cmp").disabled=false;$("cmp").textContent="Rodar comparação"},30)};
+fazHeat();fazZonas();rotulos();reset();requestAnimationFrame(frame);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{fazHeat();fazZonas()});
+</script>
+</body>
+</html>

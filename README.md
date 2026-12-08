@@ -23,6 +23,10 @@ analise/           scripts Python (rodar na ordem numérica)
   06_fluxograma.py     figura das etapas do trabalho
   07_densidade.py      densidade de prioridade alta por zona e faixa horária; VTR 01 ocupada
   08_custo_reserva.py  custo empírico da falta da viatura local (Δg e Δn) e papel da VIR
+simulacao/         simulação com agentes num plano sintético (ver simulacao/README.md)
+  modelo.py        simulador de eventos discretos (ambulâncias, fila, políticas de despacho)
+  experimentos.py  validação da equação da seção 4.7 e tabela-manual de cenários
+  visualizacao.html  animação no navegador com controles
 dados/brutos/      planilha original (NÃO versionada)
 dados/processados/ base limpa (NÃO versionada)
 figuras/           figuras do relatório (PNG, 300 dpi)
