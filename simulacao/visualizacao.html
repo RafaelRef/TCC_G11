@@ -56,7 +56,7 @@ h2{font-size:14px;margin:16px 0 6px}
 <h1>Simulação: reservar ou não a ambulância da área densa?</h1>
 <p class="sub">Plano de 7 × 7 km com três bases. Os chamados aparecem mais no centro, perto da base central (laranja).
 Cada ponto colorido é um chamado e cada círculo branco é uma ambulância. Mude os controles e veja como as filas e os tempos mudam.
-Parâmetros iniciais calibrados com os dados da Hatzalá (cerca de 4 chamados por dia, 22% graves, ocupação média de 73 min).</p>
+Parâmetros iniciais calibrados com os dados da Hatzalá até 8/12/2026 (577 chamados: cerca de 4,1 por dia, 22,5% graves, ocupação média de 73 min).</p>
 
 <div class="grid">
   <div class="card">
@@ -77,7 +77,7 @@ Parâmetros iniciais calibrados com os dados da Hatzalá (cerca de 4 chamados po
       <label>Volume de chamados (fator k<sub>d</sub>): <b id="v_kd"></b></label>
       <input id="kd" type="range" min="1" max="10" step="0.5" value="1">
       <label>Chamados de prioridade alta: <b id="v_pa"></b></label>
-      <input id="pa" type="range" min="5" max="60" step="1" value="22">
+      <input id="pa" type="range" min="5" max="60" step="0.5" value="22.5">
       <label>Ocupação média por atendimento: <b id="v_oc"></b></label>
       <input id="oc" type="range" min="30" max="150" step="1" value="73">
       <label>Velocidade da animação: <b id="v_sp"></b></label>
@@ -114,7 +114,7 @@ Parâmetros iniciais calibrados com os dados da Hatzalá (cerca de 4 chamados po
 <script>
 "use strict";
 const L = 7, BASES = [[3.5,4.2],[1.6,1.8],[5.4,1.8]], CENTRO=[3.5,4.2], SIG=1.2, FU=0.15;
-const VEL = 15, PREP = 1, DIA_CH = 401/101, NS=[10,15,20], W=10;
+const VEL = 15, PREP = 1, DIA_CH = 577/140, NS=[10,15,20], W=10;
 const SPEEDS=[0,5,15,40,100,250,600]; // minutos simulados por segundo
 const $=id=>document.getElementById(id);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -135,7 +135,7 @@ class Modelo{
     this.fila=[];this.ev=[];this.chamados=[];this.stats=this.vazio();this.agendaChegada();this.altasCentral=[];this.saidasNG=[]}
   vazio(){return{n:[0,0,0],soma:[0,0,0],ns:[0,0,0]}}
   taxaMin(){return DIA_CH*this.p.kd/1440}
-  prop(){const pa=this.p.pa,r=1-pa;return[pa,r*0.37/0.78,r*0.41/0.78]}
+  prop(){const pa=this.p.pa,r=1-pa;return[pa,r*0.361/0.775,r*0.414/0.775]}
   agendaChegada(){this.prox=this.t-Math.log(1-this.r())/this.taxaMin()}
   novoChamado(t){const r=this.r,pos=ponto(r),u=r(),pr=this.prop(),pri=u<pr[0]?0:(u<pr[0]+pr[1]?1:2);
     const vl=2*(PREP+1.2/VEL*60),mx=Math.max(this.p.oc-vl,5),cv=0.5,s2=Math.log(1+cv*cv);
@@ -197,7 +197,7 @@ function tabela(){const s=M.stats,nm=["Alta","Média","Baixa"];let h="<tr><th>Pr
 function frame(ts){if(ultimo===null)ultimo=ts;const dt=Math.min(0.1,(ts-ultimo)/1000);ultimo=ts;
   if(rodando)M.avancar(M.t+dt*SPEEDS[+$("sp").value]);desenha();if(Math.floor(ts/400)!==Math.floor((ts-dt*1000)/400))tabela();requestAnimationFrame(frame)}
 function rotulos(){$("v_kd").textContent=(+$("kd").value).toLocaleString("pt-BR")+"× ("+(DIA_CH*$("kd").value).toFixed(1).replace(".",",")+" chamados/dia)";
-  $("v_pa").textContent=$("pa").value+"%";$("v_oc").textContent=$("oc").value+" min";const sp=SPEEDS[+$("sp").value];$("v_sp").textContent=sp?sp+" min por segundo":"parada"}
+  $("v_pa").textContent=(+$("pa").value).toLocaleString("pt-BR")+"%";$("v_oc").textContent=$("oc").value+" min";const sp=SPEEDS[+$("sp").value];$("v_sp").textContent=sp?sp+" min por segundo":"parada"}
 function reset(){M=new Modelo(params(),Date.now()%1e6);tabela()}
 ["kd","pa","oc"].forEach(id=>$(id).addEventListener("input",()=>{rotulos();M.p=params()}));
 $("sp").addEventListener("input",rotulos);

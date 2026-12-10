@@ -10,8 +10,8 @@ depois passando para o mapa da cidade.
   demanda; as outras duas ficam ao sul, a cerca de 3 km dela.
 - Os chamados surgem como um processo de Poisson. A posição sorteada mistura uma normal em
   torno do centro (σ = 1,2 km) e uma parte uniforme (15 %), de modo que ~77 % caiam na zona
-  da base central (nos dados reais, 305 de 401, ou 76 %).
-- Cada chamado tem prioridade alta, média ou baixa (22/37/41 % por padrão).
+  da base central (nos dados reais, 439 de 574, ou 76 %).
+- Cada chamado tem prioridade alta, média ou baixa (22,5/36,1/41,4 % por padrão).
 - Cada ambulância é um agente: sai da base (1 min de preparo), viaja em linha reta a 15 km/h
   efetivos, fica na cena/transporte por um tempo lognormal e volta à base. A ocupação média de
   um atendimento local fica em 73 min, como nos dados. Uma viatura despachada de longe fica
@@ -59,5 +59,6 @@ repositório.
 
 - **Fase 2: mapa da cidade.** Trocar o plano pela malha viária (OpenStreetMap) da região das
   bases e tempos de viagem por rota. Precisa liberar o acesso à rede do ambiente.
-- **Fase 3: calibração com a base nova** (~800 chamados): distribuição espacial real
+- **Fase 3: calibração com a base nova.** A base de 8/12/2026 (577 chamados, 140 dias) já
+  calibra os parâmetros acima. Falta usar a distribuição espacial real
   (mapa de calor), taxas por faixa horária e ocupação por tipo de chamado.

@@ -12,10 +12,10 @@ Políticas:
                    nenhuma outra estiver livre (reserva flexível)
   reserva_estrita  a viatura central só atende prioridade alta; os demais esperam
 
-A parametrização padrão vem dos dados da Hatzalá (tabelas/ do repositório):
-  ~3,97 chamados/dia (401 em 101 dias); 22 % alta, 37 % média, 41 % baixa;
-  ocupação média de 73 min (mediana 65); velocidade efetiva em linha reta ~15 km/h;
-  ~76 % dos chamados na zona da base central (305 de 401).
+A parametrização padrão vem dos dados da Hatzalá (base de 8/12/2026, tabelas/ do repositório):
+  ~4,12 chamados/dia (577 em 140 dias); 22,5 % alta, 36,1 % média, 41,4 % baixa;
+  ocupação média de 73 min (mediana 65, CV 0,50); velocidade efetiva em linha reta ~15 km/h;
+  ~76 % dos chamados na zona da base central (439 de 574).
 """
 from __future__ import annotations
 
@@ -36,10 +36,10 @@ class Cenario:
     centro_demanda: tuple = (3.5, 4.2)
     sigma_km: float = 1.2          # espalhamento da demanda em torno do centro
     frac_uniforme: float = 0.15    # parte da demanda espalhada uniformemente no quadrado
-    chamados_dia: float = 401 / 101
+    chamados_dia: float = 577 / 140
     kd: float = 1.0                # fator multiplicador do volume de chamados
-    prop: tuple = (0.22, 0.37, 0.41)   # alta, média, baixa
-    ocup_media_min: float = 73.0   # ocupação total média de um atendimento local
+    prop: tuple = (0.225, 0.361, 0.414)   # alta, média, baixa
+    ocup_media_min: float = 73.4   # ocupação total média de um atendimento local
     ocup_cv: float = 0.50          # coeficiente de variação da ocupação (lognormal)
     vel_kmh: float = 15.0          # velocidade efetiva em linha reta
     preparo_min: float = 1.0       # acionamento -> saída

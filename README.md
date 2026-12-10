@@ -7,7 +7,7 @@ densidade de ocorrências distinta, a partir de que densidade de ocorrências de
 (chamados por km² por hora) vale a pena preservar a viatura da área densa e atender os chamados não
 graves dessa área com uma viatura de uma área menos densa?
 
-Os dados operacionais da Hatzalá São Paulo (jul a out/2026) são usados para **calibrar** um modelo
+Os dados operacionais da Hatzalá São Paulo (21/jul a 8/dez/2026, 577 chamados) são usados para **calibrar** um modelo
 genérico de simulação, não para avaliar a operação da Hatzalá.
 
 ## Estrutura
