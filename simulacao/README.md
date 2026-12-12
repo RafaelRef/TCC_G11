@@ -78,15 +78,54 @@ figuras/fig_sim_vir.png
 ```bash
 python simulacao/experimentos.py
 python simulacao/experimentos_vir.py
+python simulacao/experimentos_mapa.py
 ```
 
 Não precisa da planilha da Hatzalá: os parâmetros já estão no código e vêm das tabelas do
 repositório.
 
-## Próximas fases
+## Fase 2: malha viária real (OpenStreetMap)
 
-- **Fase 2: mapa da cidade.** Trocar o plano pela malha viária (OpenStreetMap) da região das
-  bases e tempos de viagem por rota. Precisa liberar o acesso à rede do ambiente.
+`Cenario(mapa=True)` troca o plano pela região real das bases (caixa -23,62/-46,73 a
+-23,50/-46,62, cerca de 11 × 13 km):
+
+- **Bases** nas posições reais: Higienópolis (central, reservável), Jardins e Itaim.
+- **Chamados** sorteados pela demanda observada em células de 500 m
+  (`tabelas/mapa_demanda_500m.csv`; células com menos de 3 chamados entram somadas numa linha
+  "outras" e são sorteadas uniformemente, para não expor endereços).
+- **Tempo de viagem** pela rota mais rápida na malha viária (grafo dirigido, mão única
+  respeitada), com velocidade-base por tipo de via (hipótese, `VEL_KMH` em `mapa.py`) e um fator
+  único k = 1,06, calibrado para que a mediana do tempo de rota iguale a mediana do deslocamento
+  observado (saída → cena, 470 deslocamentos de USB).
+- **Zona** de cada chamado = base mais rápida pela rota.
+
+Calibração (`tabelas/mapa_calibracao.csv`): a rota reduz o erro absoluto médio de 4,5 para
+3,3 min em relação à linha reta, mas a correlação de postos com o observado não muda
+(Spearman 0,49 nos dois). A posição da viatura no acionamento nem sempre é a base, o que limita
+qualquer modelo base → ocorrência.
+
+Resultado (`experimentos_mapa.py`): a conclusão da Fase 1 se mantém no mapa. A reserva da USB
+central piora o custo ponderado sem VIR e com VIR só para alta; com VIR em todos os chamados o
+ganho fica em torno de +1 %.
+
+Arquivos:
+
+```
+mapa.py                  rede viária, rotas e grade de tempos
+calibrar_mapa.py         calibra k com a planilha (não versionada) e gera a grade e a demanda
+experimentos_mapa.py     plano x mapa, regras da VIR x políticas x k_d (≈ 1 min)
+mapa/vias_bases.json.gz  vias de carro da região (recorte do extrato Geofabrik de 11/12/2026)
+mapa/grade_tempos.npz    tempos de ida e volta por base em células de 250 m (já calibrados)
+```
+
+Dados da malha © colaboradores do OpenStreetMap, licença ODbL
+(https://www.openstreetmap.org/copyright).
+
+Limitações: velocidades-base são hipótese (sem dados de tráfego por horário); pontos sobre vias
+expressas (marginais) podem ter rotas longas por causa dos acessos; volta à base suposta com o
+mesmo tempo da ida.
+
+## Próximas fases
 - **Fase 3: calibração com a base nova.** A base de 8/12/2026 (577 chamados, 140 dias) já
   calibra os parâmetros acima. Falta usar a distribuição espacial real
   (mapa de calor), taxas por faixa horária e ocupação por tipo de chamado.

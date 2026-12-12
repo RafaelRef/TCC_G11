@@ -4,3 +4,4 @@ numpy>=1.26
 matplotlib>=3.8
 scipy>=1.11
 contextily>=1.5  # opcional: mapa de fundo
+networkx>=3.0     # Fase 2: rotas na malha viária
