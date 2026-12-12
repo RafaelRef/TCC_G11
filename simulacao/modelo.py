@@ -24,6 +24,12 @@ cena pelo seu tempo de atendimento e, no mínimo, até a USB chegar e receber o 
 fila que a regra permita e que ainda não tenha VIR. Como na Hatzalá, por padrão ela fica na
 base central (mesma base da USB reservável).
 
+Modo mapa (Fase 2, Cenario.mapa = True): as três bases ficam nas posições reais
+(Higienópolis = central, Jardins, Itaim), os chamados são sorteados pela demanda observada em
+células de 500 m (tabelas/mapa_demanda_500m.csv) e o tempo de viagem vem da rota na malha viária
+do OpenStreetMap, calibrada com os deslocamentos da Hatzalá (simulacao/mapa.py e
+calibrar_mapa.py). As coordenadas continuam em km, com origem no canto sudoeste da região.
+
 A parametrização padrão vem dos dados da Hatzalá (base de 8/12/2026, tabelas/ do repositório):
   ~4,12 chamados/dia (577 em 140 dias); 22,5 % alta, 36,1 % média, 41,4 % baixa;
   ocupação média de 73 min (mediana 65, CV 0,50); velocidade efetiva em linha reta ~15 km/h;
@@ -33,6 +39,8 @@ from __future__ import annotations
 
 import heapq
 from dataclasses import dataclass, field, replace
+from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -65,6 +73,7 @@ class Cenario:
     vir_preparo_min: float = 1.0
     vir_ocup_media_min: float = 83.0
     vir_passagem_min: float = 5.0
+    mapa: bool = False              # True = malha viária real (ver docstring)
 
     @property
     def taxa_h(self) -> float:
@@ -73,11 +82,75 @@ class Cenario:
     def com(self, **kw) -> "Cenario":
         return replace(self, **kw)
 
+    def __post_init__(self):
+        if self.mapa:
+            g = grade_mapa()
+            self.bases = g.bases_km
+            self.centro_demanda = g.bases_km[0]
+
+
+# ---------------------------------------------------------------------------
+# Modo mapa
+# ---------------------------------------------------------------------------
+_AQUI = Path(__file__).resolve().parent
+
+
+class GradeMapa:
+    """Grade de 250 m com tempos de rota (min) de/para cada base e a demanda de 500 m."""
+
+    def __init__(self):
+        import sys
+        sys.path.insert(0, str(_AQUI))
+        import mapa as _m
+        z = np.load(_AQUI / "mapa" / "grade_tempos.npz")
+        self.xs, self.ys, self.ida, self.volta = z["xs"], z["ys"], z["ida"], z["volta"]
+        self.passo = float(self.xs[1] - self.xs[0])
+        bx, by = _m.para_km(*np.array(list(_m.BASES.values())).T)
+        self.bases_km = tuple((float(x), float(y)) for x, y in zip(bx, by))
+        self.idx_base = {b: i for i, b in enumerate(self.bases_km)}
+        self.ok = ~np.isnan(self.ida).any(axis=0)
+        dem = pd.read_csv(_AQUI.parent / "tabelas" / "mapa_demanda_500m.csv")
+        self.outras = int(dem.loc[dem["cx"] < 0, "chamados"].sum())
+        self.cel = dem[dem["cx"] >= 0].reset_index(drop=True)
+        self.lado = (float(self.xs[-1] + self.passo / 2), float(self.ys[-1] + self.passo / 2))
+
+    def celula(self, x, y):
+        ix = np.clip((np.asarray(x) / self.passo).astype(int), 0, len(self.xs) - 1)
+        iy = np.clip((np.asarray(y) / self.passo).astype(int), 0, len(self.ys) - 1)
+        return iy, ix
+
+    def tempo(self, base, ponto) -> float:
+        iy, ix = self.celula(ponto[0], ponto[1])
+        return float(self.ida[self.idx_base[tuple(base)], iy, ix])
+
+    def amostrar(self, n: int, rng: np.random.Generator) -> np.ndarray:
+        tot = self.cel["chamados"].sum() + self.outras
+        pts = np.empty((0, 2))
+        while len(pts) < n:
+            m = 2 * (n - len(pts)) + 10
+            uni = rng.random(m) < self.outras / tot   # chamados de células raras: uniforme
+            k = rng.choice(len(self.cel), size=m, p=self.cel["chamados"] / self.cel["chamados"].sum())
+            p = np.c_[(self.cel["cx"].to_numpy()[k] + rng.random(m)) * 0.5,
+                      (self.cel["cy"].to_numpy()[k] + rng.random(m)) * 0.5]
+            p[uni] = rng.random((uni.sum(), 2)) * self.lado
+            iy, ix = self.celula(p[:, 0], p[:, 1])
+            pts = np.vstack([pts, p[self.ok[iy, ix]]])
+        return pts[:n]
+
+
+@lru_cache(maxsize=1)
+def grade_mapa() -> GradeMapa:
+    return GradeMapa()
+
 
 # ---------------------------------------------------------------------------
 # Geometria
 # ---------------------------------------------------------------------------
 def base_mais_proxima(c: Cenario, xy: np.ndarray) -> np.ndarray:
+    if c.mapa:   # base mais rápida pela rota
+        g = grade_mapa()
+        iy, ix = g.celula(xy[:, 0], xy[:, 1])
+        return np.nanargmin(np.where(np.isnan(g.ida[:, iy, ix]), np.inf, g.ida[:, iy, ix]), axis=0)
     b = np.asarray(c.bases)
     d = np.linalg.norm(xy[:, None, :] - b[None, :, :], axis=2)
     return d.argmin(axis=1)
@@ -85,6 +158,8 @@ def base_mais_proxima(c: Cenario, xy: np.ndarray) -> np.ndarray:
 
 def amostrar_pontos(c: Cenario, n: int, rng: np.random.Generator) -> np.ndarray:
     """Pontos no quadrado: mistura de normal em torno do centro e uniforme."""
+    if c.mapa:
+        return grade_mapa().amostrar(n, rng)
     pts = np.empty((0, 2))
     while len(pts) < n:
         m = 2 * (n - len(pts)) + 10
@@ -108,6 +183,8 @@ def descrever_zonas(c: Cenario, n: int = 200_000, seed: int = 1) -> pd.DataFrame
 
 def viagem_min(c: Cenario, a, b, preparo: float | None = None) -> float:
     prep = c.preparo_min if preparo is None else preparo
+    if c.mapa:
+        return prep + grade_mapa().tempo(a, b)
     return prep + float(np.hypot(a[0] - b[0], a[1] - b[1])) / c.vel_kmh * 60.0
 
 
