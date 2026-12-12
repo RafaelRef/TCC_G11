@@ -114,6 +114,7 @@ Arquivos:
 mapa.py                  rede viária, rotas e grade de tempos
 calibrar_mapa.py         calibra k com a planilha (não versionada) e gera a grade e a demanda
 experimentos_mapa.py     plano x mapa, regras da VIR x políticas x k_d (≈ 1 min)
+visualizacao_mapa.html   animação no navegador sobre o mapa real (tempo pela rota; trajeto desenhado em linha reta)
 mapa/vias_bases.json.gz  vias de carro da região (recorte do extrato Geofabrik de 11/12/2026)
 mapa/grade_tempos.npz    tempos de ida e volta por base em células de 250 m (já calibrados)
 ```
