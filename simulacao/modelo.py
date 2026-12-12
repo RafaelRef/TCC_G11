@@ -12,6 +12,18 @@ Políticas:
                    nenhuma outra estiver livre (reserva flexível)
   reserva_estrita  a viatura central só atende prioridade alta; os demais esperam
 
+VIR (viatura de intervenção rápida), opcional, escolhida em Cenario.vir_regra:
+  sem_vir      sem VIR (modelo da Fase 1)
+  alta         a VIR vai só a chamados de prioridade alta
+  alta_media   a VIR vai a chamados de prioridade alta e média
+  todas        a VIR vai a qualquer chamado
+A VIR chega à cena mas não transporta: a USB é sempre despachada pela política de despacho
+(as políticas de reserva valem só para as USB). A VIR só é acionada se estiver livre; fica na
+cena pelo seu tempo de atendimento e, no mínimo, até a USB chegar e receber o paciente
+(vir_passagem_min); depois volta à base. Ao ser liberada, vai ao chamado mais prioritário da
+fila que a regra permita e que ainda não tenha VIR. Como na Hatzalá, por padrão ela fica na
+base central (mesma base da USB reservável).
+
 A parametrização padrão vem dos dados da Hatzalá (base de 8/12/2026, tabelas/ do repositório):
   ~4,12 chamados/dia (577 em 140 dias); 22,5 % alta, 36,1 % média, 41,4 % baixa;
   ocupação média de 73 min (mediana 65, CV 0,50); velocidade efetiva em linha reta ~15 km/h;
@@ -45,6 +57,14 @@ class Cenario:
     preparo_min: float = 1.0       # acionamento -> saída
     dias: float = 365.0
     aquecimento_dias: float = 7.0
+    # VIR (ver docstring). Ocupação média de 83 min e preparo mediano de 1,2 min vêm de
+    # tabelas/tempos_por_tipo_vtr.csv (n = 29 e 43, amostras pequenas); a passagem de
+    # 5 min é hipótese do grupo e deve entrar na análise de sensibilidade.
+    vir_regra: str = "sem_vir"
+    vir_base: tuple | None = None   # None = base central (bases[0])
+    vir_preparo_min: float = 1.0
+    vir_ocup_media_min: float = 83.0
+    vir_passagem_min: float = 5.0
 
     @property
     def taxa_h(self) -> float:
@@ -86,8 +106,12 @@ def descrever_zonas(c: Cenario, n: int = 200_000, seed: int = 1) -> pd.DataFrame
     return pd.DataFrame({"zona": range(len(c.bases)), "area_km2": area, "frac_chamados": dem})
 
 
-def viagem_min(c: Cenario, a, b) -> float:
-    return c.preparo_min + float(np.hypot(a[0] - b[0], a[1] - b[1])) / c.vel_kmh * 60.0
+def viagem_min(c: Cenario, a, b, preparo: float | None = None) -> float:
+    prep = c.preparo_min if preparo is None else preparo
+    return prep + float(np.hypot(a[0] - b[0], a[1] - b[1])) / c.vel_kmh * 60.0
+
+
+VIR_REGRAS = {"sem_vir": (), "alta": (0,), "alta_media": (0, 1), "todas": (0, 1, 2)}
 
 
 # ---------------------------------------------------------------------------
@@ -106,8 +130,13 @@ def gerar_chamados(c: Cenario, rng: np.random.Generator) -> pd.DataFrame:
     media_x = max(c.ocup_media_min - viagem_local, 5.0)
     s2 = np.log(1 + c.ocup_cv ** 2)
     x = rng.lognormal(np.log(media_x) - s2 / 2, np.sqrt(s2), n)
+    # tempo de cena da VIR, sorteado por último para não mudar os números aleatórios das
+    # demais colunas (com vir_regra = "sem_vir" os resultados da Fase 1 ficam iguais)
+    viagem_local_vir = 2 * c.vir_preparo_min + 2 * 1.2 / c.vel_kmh * 60
+    media_v = max(c.vir_ocup_media_min - viagem_local_vir, 5.0)
+    xv = rng.lognormal(np.log(media_v) - s2 / 2, np.sqrt(s2), n)
     return pd.DataFrame({"t": t, "x": xy[:, 0], "y": xy[:, 1], "pri": pri,
-                         "zona": base_mais_proxima(c, xy), "servico": x})
+                         "zona": base_mais_proxima(c, xy), "servico": x, "servico_vir": xv})
 
 
 # ---------------------------------------------------------------------------
@@ -126,10 +155,16 @@ def simular(c: Cenario, politica: str, chamados: pd.DataFrame,
             registrar_trajetos: bool = False) -> pd.DataFrame:
     """Roda a simulação e devolve um registro por chamado.
 
-    Colunas: t, zona, pri, amb, espera (fila), resposta (chamado -> chegada à cena),
+    Colunas: t, zona, pri, amb, espera (fila), resposta (chamado -> chegada da USB à cena),
     ocupacao (despacho -> volta à base), central_ocupada (a viatura central estava
-    ocupada quando o chamado chegou).
+    ocupada quando o chamado chegou). Com VIR: vir (a VIR foi ao chamado), resposta_vir
+    (chamado -> chegada da VIR), resposta_1o (chamado -> chegada do primeiro recurso),
+    vir_ocupada (a VIR estava ocupada quando o chamado chegou).
     """
+    if c.vir_regra not in VIR_REGRAS:
+        raise ValueError(f"vir_regra deve ser uma de {list(VIR_REGRAS)}")
+    regra_vir = VIR_REGRAS[c.vir_regra]
+    base_vir = tuple(c.vir_base) if c.vir_base is not None else tuple(c.bases[0])
     bases = [tuple(b) for b in c.bases]
     nb = len(bases)
     livre_em = [0.0] * nb
@@ -139,15 +174,20 @@ def simular(c: Cenario, politica: str, chamados: pd.DataFrame,
     Y = chamados["y"].to_numpy()
     P = chamados["pri"].to_numpy()
     S = chamados["servico"].to_numpy()
+    SV = chamados["servico_vir"].to_numpy()
     n = len(T)
     out_amb = np.full(n, -1)
     out_desp = np.full(n, np.nan)
     out_resp = np.full(n, np.nan)
     out_ocup = np.full(n, np.nan)
     central_ocup = np.zeros(n, dtype=bool)
+    out_vir_cheg = np.full(n, np.nan)   # instante de chegada da VIR à cena
+    vir_ocup = np.zeros(n, dtype=bool)
+    vir = {"livre": True, "idx": -1}
 
     fila: list = []          # (pri, t, idx)
-    eventos: list = []       # (tempo, tipo, idx)  tipo 0 = liberação, 1 = chamado
+    eventos: list = []       # (tempo, tipo, idx)  tipo 0 = liberação USB, 1 = chamado,
+    #                                              2 = liberação da VIR
     for i, t in enumerate(T):
         eventos.append((t, 1, i))
     heapq.heapify(eventos)
@@ -172,14 +212,39 @@ def simular(c: Cenario, politica: str, chamados: pd.DataFrame,
         out_amb[i], out_desp[i] = a, agora
         out_resp[i] = agora - T[i] + ida
         out_ocup[i] = ocup
+        if vir["idx"] == i:
+            liberar_vir_depois(i, agora + ida)
         return True
+
+    def acionar_vir(i: int, agora: float) -> None:
+        ida = viagem_min(c, base_vir, (X[i], Y[i]), c.vir_preparo_min)
+        vir["livre"], vir["idx"] = False, i
+        out_vir_cheg[i] = agora + ida
+
+    def liberar_vir_depois(i: int, chegada_usb: float) -> None:
+        """Com a chegada da USB conhecida, agenda a volta da VIR à base."""
+        cheg = out_vir_cheg[i]
+        sai = max(cheg + SV[i], chegada_usb + c.vir_passagem_min)
+        volta = viagem_min(c, base_vir, (X[i], Y[i]), 0.0)
+        vir["idx"] = -2          # ocupada, mas já sem pendência de USB
+        heapq.heappush(eventos, (sai + volta, 2, i))
 
     while eventos:
         agora, tipo, idx = heapq.heappop(eventos)
         if tipo == 1:
             central_ocup[idx] = not livre[0]
+            vir_ocup[idx] = not vir["livre"]
+            if vir["livre"] and P[idx] in regra_vir:
+                acionar_vir(idx, agora)
             if not despachar(idx, agora):
                 heapq.heappush(fila, (P[idx], T[idx], idx))
+        elif tipo == 2:
+            vir["livre"], vir["idx"] = True, -1
+            # vai ao chamado mais prioritário da fila (ainda sem USB) que a regra permita
+            for _, _, j in sorted(fila):
+                if P[j] in regra_vir and np.isnan(out_vir_cheg[j]):
+                    acionar_vir(j, agora)
+                    break
         else:
             livre[idx] = True
             # tenta atender a fila em ordem de prioridade
@@ -193,7 +258,10 @@ def simular(c: Cenario, politica: str, chamados: pd.DataFrame,
 
     df = pd.DataFrame({"t": T, "zona": chamados["zona"].to_numpy(), "pri": P,
                        "amb": out_amb, "espera": out_desp - T, "resposta": out_resp,
-                       "ocupacao": out_ocup, "central_ocupada": central_ocup})
+                       "ocupacao": out_ocup, "central_ocupada": central_ocup,
+                       "vir": ~np.isnan(out_vir_cheg), "resposta_vir": out_vir_cheg - T,
+                       "resposta_1o": np.fmin(out_resp, out_vir_cheg - T),
+                       "vir_ocupada": vir_ocup})
     return df[df["t"] >= c.aquecimento_dias * 24 * 60].reset_index(drop=True)
 
 
@@ -203,15 +271,16 @@ def simular(c: Cenario, politica: str, chamados: pd.DataFrame,
 LIMITES_MIN = {0: 10.0, 1: 15.0, 2: 20.0}   # nível de serviço por prioridade (ajustável)
 
 
-def indicadores(df: pd.DataFrame, pesos=(5, 10, 20)) -> dict:
+def indicadores(df: pd.DataFrame, pesos=(5, 10, 20), medida: str = "resposta") -> dict:
+    """medida = "resposta" (chegada da USB) ou "resposta_1o" (chegada do primeiro recurso)."""
     r = {"chamados": len(df)}
     for p, nome in enumerate(PRIORIDADES):
-        s = df.loc[df["pri"] == p, "resposta"]
+        s = df.loc[df["pri"] == p, medida]
         r[f"resp_{nome}_media"] = s.mean()
         r[f"resp_{nome}_p90"] = s.quantile(0.9)
         r[f"ns_{nome}_pct"] = 100 * (s <= LIMITES_MIN[p]).mean()
-    alta = df.loc[df["pri"] == 0, "resposta"].mean()
-    nao = df.loc[df["pri"] != 0, "resposta"].mean()
+    alta = df.loc[df["pri"] == 0, medida].mean()
+    nao = df.loc[df["pri"] != 0, medida].mean()
     na, nn = (df["pri"] == 0).sum(), (df["pri"] != 0).sum()
     for w in pesos:
         # custo médio ponderado por chamado: w minutos para cada minuto de prioridade alta

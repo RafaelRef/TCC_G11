@@ -26,6 +26,23 @@ Políticas comparadas:
 | `reserva` | a viatura central só vai a chamados de prioridade média/baixa se nenhuma outra estiver livre |
 | `reserva_estrita` | a viatura central só atende prioridade alta; os demais esperam |
 
+### VIR (viatura de intervenção rápida)
+
+A VIR é um quarto agente, por padrão na base central (como na Hatzalá). Ela chega à cena mas
+não transporta: a USB é sempre despachada. Fica na cena pelo próprio tempo de atendimento e, no
+mínimo, até a USB chegar e receber o paciente (5 min de passagem, hipótese). Quando acionar a
+VIR é escolhido em `Cenario.vir_regra`:
+
+| regra | a VIR vai a |
+|---|---|
+| `sem_vir` | nenhum chamado (modelo original; resultados idênticos aos da Fase 1) |
+| `alta` | chamados de prioridade alta |
+| `alta_media` | chamados de prioridade alta e média |
+| `todas` | qualquer chamado |
+
+O tempo de resposta é medido de dois jeitos: até o primeiro recurso (`resposta_1o`) e até a
+USB (`resposta`). Experimentos em `experimentos_vir.py`.
+
 Indicadores: tempo de resposta (média e p90) por prioridade, nível de serviço (alta ≤ 10 min,
 média ≤ 15, baixa ≤ 20; ajustável em `LIMITES_MIN`) e custo ponderado com w = 5, 10 e 20.
 
@@ -34,6 +51,7 @@ média ≤ 15, baixa ≤ 20; ajustável em `LIMITES_MIN`) e custo ponderado com 
 ```
 modelo.py          simulador de eventos discretos e indicadores
 experimentos.py    validação da equação e tabela-manual (≈ 5 min; --rapido para ≈ 1 min)
+experimentos_vir.py  regras da VIR x políticas x k_d (≈ 30 s)
 visualizacao.html  animação no navegador, com controles; abrir direto no navegador
 ```
 
@@ -46,10 +64,20 @@ tabelas/sim_manual.csv     melhor política por k_d x proporção de alta x ocup
 figuras/fig_sim_plano.png, fig_sim_validacao.png, fig_sim_manual.png
 ```
 
+Saídas de `experimentos_vir.py`:
+
+```
+tabelas/sim_vir_validacao.csv  modelo (k_d = 1, regra "alta") x dados da Hatzalá
+tabelas/sim_vir.csv            indicadores por regra x política x k_d
+tabelas/sim_vir_ganho.csv      ganho da reserva sobre mais_proxima por regra x k_d x w
+figuras/fig_sim_vir.png
+```
+
 ## Como rodar
 
 ```bash
 python simulacao/experimentos.py
+python simulacao/experimentos_vir.py
 ```
 
 Não precisa da planilha da Hatzalá: os parâmetros já estão no código e vêm das tabelas do
