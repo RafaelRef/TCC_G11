@@ -56,13 +56,15 @@ TEXTO, TEXTO_2 = "#0b0b0b", "#52514e"
 # ---------------------------------------------------------------------------
 # Três classes de prioridade definidas pelo grupo (nov/2026). As queixas marcadas
 # com "# grupo" foram listadas na definição inicial; as demais foram classificadas
-# pelo grupo depois, uma a uma (8/11/2026).
+# pelo grupo depois, uma a uma (8/11/2026); as três queixas novas da base de 8/12/2026
+# foram classificadas pelo grupo em 10/12/2026.
 ALTA = {
     "PARADA CARDIO RESPIRATÓRIA (PCR)", "HEMORRAGIA",
     "REBAIXAMENTO DO NIVEL DE CONSCIENCIA", "DESMAIO", "SÍNCOPE",  # grupo
     "PERDA DE CONSCIÊNCIA", "CONVULSÃO", "ENGASGO", "QUEDA DE ALTURA",
     "ATROPELAMENTO", "INTOXICAÇÃO EXÓGENA", "ENVENENAMENTO",
     "FRATURA DE BACIA/PELVE", "HIPOGLICEMIA",
+    "PARTO IMINENTE",  # base de 8/12/2026
 }
 MEDIA = {
     "AVC", "DISPNEIA", "DOR TORACICA", "MAL SUBITO", "CRISE HIPERTENSIVA",
@@ -70,6 +72,7 @@ MEDIA = {
     "DESCONFORTO RESPIRATÓRIO", "QUEDA DE SATURAÇÃO", "TAQUICARDIA", "HIPOTENSÃO",
     "TCE - TRAUMATISMO CRANIOENCEFALICO", "ACIDENTE COM AUTOMÓVEL",
     "FRATURA DE MEMBRO SUPERIOR",
+    "FRATURA DE FÊMUR", "PNEUMONIA",  # base de 8/12/2026
 }
 BAIXA = {
     "OUTROS", "OUTROS SHABAT", "MAL ESTAR", "DESIDRATAÇAO",  # grupo

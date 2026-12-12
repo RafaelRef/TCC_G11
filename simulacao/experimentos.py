@@ -132,15 +132,16 @@ def validacao():
 
 
 def manual():
-    props = [0.10, 0.22, 0.35, 0.50]
-    ocups = [45.0, 73.0, 120.0]
+    pa0, oc0 = BASE.prop[0], BASE.ocup_media_min
+    props = [0.10, pa0, 0.35, 0.50]
+    ocups = [45.0, oc0, 120.0]
     linhas = []
     for kd in KDS:
         for pa in props:
-            resto = 1 - pa
-            prop = (pa, resto * 0.37 / 0.78, resto * 0.41 / 0.78)
+            resto, nao = 1 - pa, BASE.prop[1] + BASE.prop[2]
+            prop = (pa, resto * BASE.prop[1] / nao, resto * BASE.prop[2] / nao)
             for oc in ocups:
-                if pa != 0.22 and oc != 73.0:
+                if pa != pa0 and oc != oc0:
                     continue  # varia um fator de cada vez
                 c = BASE.com(kd=kd, prop=prop, ocup_media_min=oc)
                 pol, _ = rodar(c, ("mais_proxima", "reserva"), reps=max(3, REPS // 2))
@@ -164,22 +165,22 @@ def manual():
 
     fig, axs = plt.subplots(1, 2, figsize=(11, 3.9), gridspec_kw={"wspace": 0.35})
     for ax, (col, rot, filtro) in zip(axs, [
-            ("prop_alta", "proporção de chamados de prioridade alta", t["ocupacao_min"] == 73.0),
-            ("ocupacao_min", "ocupação média por atendimento (min)", t["prop_alta"] == 0.22)]):
+            ("prop_alta", "proporção de chamados de prioridade alta", t["ocupacao_min"] == BASE.ocup_media_min),
+            ("ocupacao_min", "ocupação média por atendimento (min)", t["prop_alta"] == BASE.prop[0])]):
         d = t[filtro & (t["w"] == 10)].pivot(index=col, columns="kd", values="ganho_reserva_pct")
         lim = max(abs(np.nanmin(d.values)), abs(np.nanmax(d.values)), 1)
         im = ax.imshow(d.values, cmap="RdBu", norm=TwoSlopeNorm(0, -lim, lim),
                        aspect="auto", origin="lower")
         ax.set_xticks(range(d.shape[1]), [f"{k:g}" for k in d.columns])
         ax.set_yticks(range(d.shape[0]),
-                      [f"{x:.0%}" if col == "prop_alta" else f"{x:g}" for x in d.index])
+                      [f"{x:.1%}".replace(".0%", "%").replace(".", ",") if col == "prop_alta" else f"{x:g}" for x in d.index])
         for i in range(d.shape[0]):
             for j in range(d.shape[1]):
                 ax.text(j, i, f"{d.values[i, j]:+.0f}%", ha="center", va="center", fontsize=8,
                         color="white" if abs(d.values[i, j]) > 0.6 * lim else TEXTO_2)
         ax.set_xlabel("fator de volume k_d"), ax.set_ylabel(rot), ax.grid(False)
-    axs[0].set_title("(a) Variando a proporção de alta\n(ocupação de 73 min)")
-    axs[1].set_title("(b) Variando a ocupação\n(22% de prioridade alta)")
+    axs[0].set_title(f"(a) Variando a proporção de alta\n(ocupação de {BASE.ocup_media_min:g} min)")
+    axs[1].set_title(f"(b) Variando a ocupação\n({BASE.prop[0]:.1%} de prioridade alta)".replace(".", ","))
     fig.suptitle("Ganho da reserva sobre a viatura mais próxima (w = 10). "
                  "Azul: reservar compensa; vermelho: não compensa", y=1.04, fontsize=11,
                  fontweight="bold")
