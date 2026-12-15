@@ -9,7 +9,7 @@ ETAPAS = [
     ("2. Tratamento\ndos dados", "regras R1 a R5,\nclassificação\nde prioridade", "TF1"),
     ("3. Análise\nexploratória", "demanda, tempos,\ndensidade e\ndisponibilidade", "TF1"),
     ("4. Parametrização", "chegadas por zona,\ntempos de viagem\ne de serviço", "TF2"),
-    ("5. Simulação de\neventos discretos", "modelo genérico\nmultizona (SimPy)", "TF2"),
+    ("5. Simulação de\neventos discretos", "modelo genérico\nmultizona", "TF2"),
     ("6. Validação", "política atual x\ndados observados", "TF2"),
     ("7. Experimentos", "políticas x\ndensidade x cenários", "TF2"),
     ("8. Recomendações", "densidade-limiar δ*\ne regras de despacho", "TF2"),

@@ -104,7 +104,7 @@ def figuras(rede, xs, ys, ida, d, obs, k):
         ax.annotate(nome, (x, y), xytext=(6, 6), textcoords="offset points", fontsize=9,
                     bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.85))
     ax.set_xlabel("km (leste)"), ax.set_ylabel("km (norte)"), ax.grid(False)
-    ax.set_title("Tempo de rota até a base mais rápida (min)\nmalha viária OpenStreetMap, k = %.2f" % k)
+    ax.set_title("Tempo de rota até a base mais rápida (min)\nmalha viária OpenStreetMap, k = %s" % f"{k:.2f}".replace(".", ","))
     fig.colorbar(im, ax=ax, shrink=0.7, label="minutos")
     fig.text(0.01, 0.005, "Dados © colaboradores do OpenStreetMap (ODbL)", fontsize=7, color=TEXTO_2)
     fig.savefig(FIGURAS / "fig_mapa_rotas.png")
