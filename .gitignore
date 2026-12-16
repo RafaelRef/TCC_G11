@@ -11,3 +11,6 @@ __pycache__/
 
 # PDFs de artigos (direitos autorais): só local
 artigos/
+
+# saídas por cenário da análise de sensibilidade (09); as tabelas ficam em tabelas/sensibilidade/
+figuras/sensibilidade/

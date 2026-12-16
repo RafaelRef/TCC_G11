@@ -1,0 +1,8 @@
+indicador,valor
+Chamados de prioridade alta na zona de Higienópolis,135.0
+com a VTR 01 ocupada em outro chamado,18.0
+  ocupada em chamado de prioridade alta,5.0
+  ocupada em chamado de prioridade média,6.0
+  ocupada em chamado de prioridade baixa,7.0
+Acionamentos da VTR 01 com ocupação imputada (mediana),30.0
+Ocupação mediana usada na imputação (min),60.7
