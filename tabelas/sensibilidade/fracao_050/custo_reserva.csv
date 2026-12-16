@@ -1,0 +1,16 @@
+grupo,situacao,medida,chamados,n_validos,mediana_min,p25_min,p75_min
+Prioridade alta,VTR 01 livre,primeira chegada (qualquer viatura),98.0,79.0,6.9,4.6,9.1
+Prioridade alta,VTR 01 livre,primeira chegada de USB,98.0,75.0,7.0,4.8,9.2
+Prioridade alta,VTR 01 ocupada,primeira chegada (qualquer viatura),15.0,13.0,12.9,10.1,16.9
+Prioridade alta,VTR 01 ocupada,primeira chegada de USB,15.0,13.0,15.3,12.5,16.9
+Prioridade média e baixa,USB local (VTR 01),resposta da USB,188.0,188.0,6.5,4.6,8.7
+Prioridade média e baixa,USB de outra base,resposta da USB,80.0,80.0,10.5,6.9,15.7
+Estimativas,Δg pela primeira viatura,diferença das medianas,,,6.0,,
+Estimativas,Δg pela primeira USB,diferença das medianas,,,8.3,,
+Estimativas,Δn,diferença das medianas,,,4.0,,
+Estimativas,Diferença geométrica (base vizinha - local),linha reta a 15 km/h,,439.0,8.7,5.8,10.4
+"Conflitos (prioridade alta, VTR 01 ocupada)",VIR livre,chamados,14.0,,,,
+"Conflitos (prioridade alta, VTR 01 ocupada)",VIR acionada,chamados,9.0,,,,
+"Conflitos (prioridade alta, VTR 01 ocupada)",VIR chegou à cena,chamados,5.0,,,,
+"Conflitos (prioridade alta, VTR 01 ocupada)",VIR foi a primeira a chegar,chamados,2.0,,,,
+"Conflitos (prioridade alta, VTR 01 ocupada)",VTR 01 ainda assim atendeu,chamados,1.0,,,,

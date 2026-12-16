@@ -1,0 +1,13 @@
+zona,faixa,alta,alta_por_h,dens_alta_km2_h,p_grave_na_ocupacao_pct,razao_limiar_w10
+Higienópolis,0 h-8 h,20,0.0179,0.0009,2.2,0.21
+Higienópolis,8 h-14 h,45,0.0537,0.0028,6.3,0.62
+Higienópolis,14 h-20 h,26,0.031,0.0016,3.7,0.36
+Higienópolis,20 h-24 h,22,0.0394,0.002,4.7,0.45
+Itaim,0 h-8 h,2,0.0018,0.0003,0.2,0.02
+Itaim,8 h-14 h,6,0.0072,0.0012,0.9,0.08
+Itaim,14 h-20 h,3,0.0036,0.0006,0.4,0.04
+Itaim,20 h-24 h,0,0.0,0.0,0.0,0.0
+Jardins,0 h-8 h,2,0.0018,0.0001,0.2,0.02
+Jardins,8 h-14 h,11,0.0131,0.0008,1.6,0.15
+Jardins,14 h-20 h,14,0.0167,0.0011,2.0,0.19
+Jardins,20 h-24 h,2,0.0036,0.0002,0.4,0.04

@@ -11,7 +11,8 @@ depois passando para o mapa da cidade.
 - Os chamados surgem como um processo de Poisson. A posição sorteada mistura uma normal em
   torno do centro (σ = 1,2 km) e uma parte uniforme (15 %), de modo que ~77 % caiam na zona
   da base central (nos dados reais, 439 de 574, ou 76 %).
-- Cada chamado tem prioridade alta, média ou baixa (22,5/36,1/41,4 % por padrão).
+- Cada chamado tem prioridade alta, média ou baixa (26,7/31,9/41,5 % por padrão; em AVC, dor torácica e dispneia, metade dos
+  chamados é sorteada como alta).
 - Cada ambulância é um agente: sai da base (1 min de preparo), viaja em linha reta a 15 km/h
   efetivos, fica na cena/transporte por um tempo lognormal e volta à base. A ocupação média de
   um atendimento local fica em 73 min, como nos dados. Uma viatura despachada de longe fica
