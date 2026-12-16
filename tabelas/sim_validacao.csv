@@ -1,8 +1,8 @@
 kd,lambda_alta_central_h,n_despachos,S_media_min,p_simulado,p_formula_S_medio,p_formula_media,dg_min,dn_min,frac_alta_central_ocupada,equacao_reserva_vale_w5,simulacao_reserva_vale_w5,ganho_reserva_pct_w5,equacao_reserva_vale_w10,simulacao_reserva_vale_w10,ganho_reserva_pct_w10,equacao_reserva_vale_w20,simulacao_reserva_vale_w20,ganho_reserva_pct_w20
-1.0,0.029,757.4,74.2535,0.0386,0.0353,0.0352,7.6499,7.1628,0.154,False,False,-22.5934,False,False,-11.4438,False,False,-3.4307
-1.5,0.0438,1089.3,73.651,0.0517,0.0524,0.0521,7.7595,7.4974,0.1976,False,False,-19.1827,False,False,-8.956,True,False,-1.584
-2.0,0.0585,1347.4,73.894,0.0694,0.0695,0.0691,7.675,7.7293,0.2462,False,False,-15.7062,False,False,-6.4632,True,True,0.1932
-3.0,0.0876,1858.8,74.2171,0.0988,0.1027,0.1018,9.2106,8.3719,0.3285,False,False,-12.1685,True,False,-4.6847,True,True,0.7215
-5.0,0.1471,2676.4,74.3519,0.1649,0.1667,0.1643,11.9357,10.6073,0.4921,False,False,-6.7167,True,False,-2.375,True,True,0.8393
-7.5,0.219,3580.0,75.085,0.2365,0.2397,0.2349,18.0193,14.3087,0.6622,True,False,-2.7861,True,False,-0.9245,True,True,0.5742
-10.0,0.2925,4444.7,75.4277,0.3013,0.3077,0.3,24.3325,18.725,0.828,True,False,-1.5568,True,False,-1.1055,True,False,-0.6579
+1.0,0.0342,718.3,74.293,0.0456,0.0415,0.0413,7.5896,7.1551,0.1542,False,False,-18.9656,False,False,-8.7852,False,False,-1.858
+1.5,0.052,1030.2,73.5783,0.0611,0.0618,0.0614,7.6782,7.5313,0.1978,False,False,-15.9836,False,False,-6.7528,True,False,-0.4621
+2.0,0.0695,1274.8,73.8241,0.0843,0.082,0.0814,7.7289,7.7363,0.2506,False,False,-12.5341,False,False,-4.0895,True,True,1.6493
+3.0,0.1041,1759.6,74.2307,0.1168,0.1208,0.1195,9.182,8.3607,0.3304,False,False,-9.612,True,False,-2.7773,True,True,1.8867
+5.0,0.1746,2535.5,74.4386,0.1935,0.1947,0.1915,12.0801,10.775,0.4945,True,False,-5.1099,True,False,-1.0495,True,True,1.7821
+7.5,0.2592,3392.4,75.121,0.2712,0.2771,0.2708,18.214,14.4732,0.6597,True,False,-2.189,True,False,-0.4942,True,True,0.7889
+10.0,0.3463,4218.8,75.5494,0.3461,0.3534,0.3434,24.8687,19.1809,0.8289,True,False,-1.2011,True,False,-0.7784,True,False,-0.3869

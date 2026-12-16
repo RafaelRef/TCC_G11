@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from comum import (AZUL, CINZA, CORES_GRAVIDADE, FIGURAS, LARANJA, ORDEM_GRAVIDADE,
-                   TABELAS, TEXTO_2, estilo, ler_limpa)
+                   TABELAS, TEXTO_2, estilo, ler_limpa, FRACAO_GRAVE)
 
 DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
 
@@ -138,7 +138,10 @@ def tabelas(df, c):
     t3.to_csv(TABELAS / "resumo_por_viatura.csv")
 
     t4 = c["queixa"].value_counts().rename("chamados").to_frame()
-    t4["gravidade"] = [df.loc[df["queixa"] == q, "gravidade"].iloc[0] for q in t4.index]
+    t4["gravidade"] = [f"Mista ({FRACAO_GRAVE[q]:.0%} alta)" if q in FRACAO_GRAVE
+                       else df.loc[df["queixa"] == q, "gravidade"].iloc[0] for q in t4.index]
+    t4["chamados_alta"] = [int((c.loc[c["queixa"] == q, "gravidade"] == "Alta").sum())
+                           for q in t4.index]
     t4.to_csv(TABELAS / "queixas_classificadas.csv")
 
     print(t1.to_string(), "\n")

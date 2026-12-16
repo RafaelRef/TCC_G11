@@ -1,5 +1,5 @@
 indicador,modelo,dados,fonte_dados
-Chamados de alta com VIR (%),94.8,58.1,75 de 129 chamados de alta tiveram a VIR (base de 8/12/2026)
-"VIR chega antes da USB, quando as duas vão (%)",8.6,34.8,usa_resumo.csv
+Chamados de alta com VIR (%),93.91,58.1,75 de 129 chamados de alta tiveram a VIR (base de 8/12/2026)
+"VIR chega antes da USB, quando as duas vão (%)",8.24,34.8,usa_resumo.csv
 "Diferença mediana entre as chegadas de USB e VIR, em módulo (min)",0.0,3.5,usa_resumo.csv
-Chamado de alta com a VIR ocupada (%),5.2,3.9,usa_conflitos_por_gravidade.csv
+Chamado de alta com a VIR ocupada (%),6.11,3.9,usa_conflitos_por_gravidade.csv

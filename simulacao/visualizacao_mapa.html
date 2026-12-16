@@ -59,7 +59,7 @@ h2{font-size:14px;margin:16px 0 6px}
 <h1>Simulação no mapa real: reservar ou não a ambulância da área densa?</h1>
 <p class="sub">Região real das bases, de Perdizes ao Itaim (cerca de 11 × 13 km), com as ruas do OpenStreetMap. As bases estão nas posições reais: Higienópolis (laranja, reservável), Jardins e Itaim. Os chamados surgem onde acontecem nos dados (mancha azul, células de 500 m) e o tempo de viagem é o da rota mais rápida pelas ruas, calibrado com os deslocamentos reais; na tela, o trajeto é desenhado em linha reta.
 Cada ponto colorido é um chamado, cada círculo branco é uma ambulância (USB) e o losango roxo é a VIR, que sai da base central, chega à cena mas não transporta: espera a USB chegar e volta. Mude os controles e veja como as filas e os tempos mudam.
-Parâmetros iniciais calibrados com os dados da Hatzalá até 8/12/2026 (577 chamados: cerca de 4,1 por dia, 22,5% graves, ocupação média de 73 min).</p>
+Parâmetros iniciais calibrados com os dados da Hatzalá até 8/12/2026 (577 chamados: cerca de 4,1 por dia, 26,7% graves, ocupação média de 73 min).</p>
 
 <div class="grid">
   <div class="card">
@@ -83,7 +83,7 @@ Parâmetros iniciais calibrados com os dados da Hatzalá até 8/12/2026 (577 cha
       <label>Volume de chamados (fator k<sub>d</sub>): <b id="v_kd"></b></label>
       <input id="kd" type="range" min="1" max="10" step="0.5" value="1">
       <label>Chamados de prioridade alta: <b id="v_pa"></b></label>
-      <input id="pa" type="range" min="5" max="60" step="0.5" value="22.5">
+      <input id="pa" type="range" min="5" max="60" step="0.1" value="26.7">
       <label>Ocupação média por atendimento: <b id="v_oc"></b></label>
       <input id="oc" type="range" min="30" max="150" step="1" value="73">
       <label>Velocidade da animação: <b id="v_sp"></b></label>
@@ -165,7 +165,7 @@ class Modelo{
     this.vir={livre:true,c:null};this.altas=0;this.altasVirOcup=0}
   vazio(){return{n:[0,0,0],soma:[0,0,0],soma1:[0,0,0],ns:[0,0,0]}}
   taxaMin(){return DIA_CH*this.p.kd/1440}
-  prop(){const pa=this.p.pa,r=1-pa;return[pa,r*0.361/0.775,r*0.414/0.775]}
+  prop(){const pa=this.p.pa,r=1-pa;return[pa,r*0.319/0.733,r*0.414/0.733]}
   agendaChegada(){this.prox=this.t-Math.log(1-this.r())/this.taxaMin()}
   novoChamado(t){const r=this.r,pos=ponto(r),u=r(),pr=this.prop(),pri=u<pr[0]?0:(u<pr[0]+pr[1]?1:2);
     const vl=2*(PREP+1.2/VEL*60),mx=Math.max(this.p.oc-vl,5),cv=0.5,s2=Math.log(1+cv*cv);

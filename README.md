@@ -23,7 +23,7 @@ analise/           scripts Python (rodar na ordem numérica)
   06_fluxograma.py     figura das etapas do trabalho
   07_densidade.py      densidade de prioridade alta por zona e faixa horária; VTR 01 ocupada
   08_custo_reserva.py  custo empírico da falta da viatura local (Δg e Δn) e papel da VIR
-  09_sensibilidade_classificacao.py  resultados com AVC, dor torácica e dispneia como prioridade alta
+  09_sensibilidade_classificacao.py  sensibilidade à fração de casos graves de AVC, dor torácica e dispneia
 simulacao/         simulação com agentes num plano sintético (ver simulacao/README.md)
   modelo.py        simulador de eventos discretos (ambulâncias, fila, políticas de despacho)
   experimentos.py  validação da equação da seção 4.7 e tabela-manual de cenários
@@ -49,7 +49,7 @@ python analise/05_tempo_viagem.py
 python analise/06_fluxograma.py
 python analise/07_densidade.py
 python analise/08_custo_reserva.py
-python analise/09_sensibilidade_classificacao.py   # roda 07 e 08 de novo por cenário (~1 min)
+python analise/09_sensibilidade_classificacao.py   # roda 07 e 08 de novo por cenário (~3 min)
 ```
 
 ## Sobre os dados

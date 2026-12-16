@@ -31,7 +31,8 @@ do OpenStreetMap, calibrada com os deslocamentos da Hatzalá (simulacao/mapa.py 
 calibrar_mapa.py). As coordenadas continuam em km, com origem no canto sudoeste da região.
 
 A parametrização padrão vem dos dados da Hatzalá (base de 8/12/2026, tabelas/ do repositório):
-  ~4,12 chamados/dia (577 em 140 dias); 22,5 % alta, 36,1 % média, 41,4 % baixa;
+  ~4,12 chamados/dia (577 em 140 dias); 26,7 % alta, 31,9 % média, 41,5 % baixa (AVC, dor torácica e
+  dispneia sorteadas com 50 % de casos graves, ver analise/comum.py);
   ocupação média de 73 min (mediana 65, CV 0,50); velocidade efetiva em linha reta ~15 km/h;
   ~76 % dos chamados na zona da base central (439 de 574).
 """
@@ -58,7 +59,7 @@ class Cenario:
     frac_uniforme: float = 0.15    # parte da demanda espalhada uniformemente no quadrado
     chamados_dia: float = 577 / 140
     kd: float = 1.0                # fator multiplicador do volume de chamados
-    prop: tuple = (0.225, 0.361, 0.414)   # alta, média, baixa
+    prop: tuple = (0.267, 0.319, 0.414)   # alta, média, baixa
     ocup_media_min: float = 73.4   # ocupação total média de um atendimento local
     ocup_cv: float = 0.50          # coeficiente de variação da ocupação (lognormal)
     vel_kmh: float = 15.0          # velocidade efetiva em linha reta
