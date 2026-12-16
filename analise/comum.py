@@ -2,6 +2,7 @@
 
 Caminhos, paleta de cores, classificação de gravidade e leitura da base.
 """
+import os
 from pathlib import Path
 
 import matplotlib
@@ -16,6 +17,15 @@ BRUTOS = RAIZ / "dados" / "brutos"
 PROCESSADOS = RAIZ / "dados" / "processados"
 FIGURAS = RAIZ / "figuras"
 TABELAS = RAIZ / "tabelas"
+
+# Análise de sensibilidade da classificação (analise/09_sensibilidade_classificacao.py):
+# a variável TCC_ALTA_EXTRA lista queixas, separadas por ";", tratadas como prioridade alta.
+# Nesse modo as saídas vão para tabelas/sensibilidade/<cenário> e figuras/sensibilidade/<cenário>.
+ALTA_EXTRA = [q for q in os.environ.get("TCC_ALTA_EXTRA", "").split(";") if q]
+CENARIO = os.environ.get("TCC_CENARIO", "")
+if ALTA_EXTRA:
+    FIGURAS = FIGURAS / "sensibilidade" / CENARIO
+    TABELAS = TABELAS / "sensibilidade" / CENARIO
 for p in (PROCESSADOS, FIGURAS, TABELAS):
     p.mkdir(parents=True, exist_ok=True)
 
@@ -123,4 +133,7 @@ def ler_limpa() -> pd.DataFrame:
     arq = PROCESSADOS / "acionamentos_limpos.pkl"
     if not arq.exists():
         raise FileNotFoundError("Rode antes: python analise/01_limpeza.py")
-    return pd.read_pickle(arq)
+    df = pd.read_pickle(arq)
+    if ALTA_EXTRA:
+        df.loc[df["queixa"].isin(ALTA_EXTRA), "gravidade"] = "Alta"
+    return df
